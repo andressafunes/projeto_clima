@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+
+     <!--Servidores de Fontes do Google -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <!--Fonte do Google - Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!--Meta Tags Essenciais -->
+    <meta name="author" content="Andressa Funes">
+    <meta name="description"
+    content="Previsão do Tempo de acordo com a Cidade digitada.">
+    <meta name="robots" content="index, follow">
+
+    <title>Previsão do Tempo</title>
+    <link rel="stylesheet" href="./assest/css/style.css">
+</head>
+<body>
+
+    <div class="container" id="principal-container">
+        
+        <div id="tela-busca" class="tela">
+            <h1>Previsão do Tempo</h1>
+            <form id="form-clima">
+                <input 
+                    type="text" 
+                    id="input-cidade" 
+                    placeholder="Digite o nome da cidade" 
+                    required
+                >
+                <button type="submit">Buscar</button>
+            </form>
+            <div id="mensagem-carregamento"></div>
+        </div>
+
+        <div id="tela-resultado" class="tela escondido">
+            <div id="dados-clima"></div>
+            
+            <button id="botao-voltar" class="botao-voltar-home">
+                <img src="./assest/img/Inicio.svg" alt="Home">
+            </button>
+        </div>
+        
+    </div>
+
+    <script src="./assest/js/api.js"></script>
+</body>
+</html>
