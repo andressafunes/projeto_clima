@@ -1,128 +1,201 @@
 /*Reset das configurações do Navegador*/
 * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    text-decoration: none;
-    outline: none;
-    font-family: 'Poppins', sans-serif;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  text-decoration: none;
+  outline: none;
+  font-family: 'Poppins', sans-serif;
 }
 
 :root {
-    /* Variáveis de Cores */
-    --color-primary: #007bff;          
-    --color-primary-dark: #0056b3;     
-    --color-background: #f4f4f9;       
-    --color-text: #333;                
-    --color-card-background: white;    
-    --color-border-light: #ccc;        
-    --color-result-background: #e9ecef;
-    --color-highlight: #28a745;
-    --color-temp-bg: #cfebf2; /* Fundo claro para destaque da temperatura */
+  /* Variáveis de Cores */
+  --color-primary: #007bff;
+  --color-primary-dark: #0056b3;
+  --color-background: #f4f4f9;
+  --color-text: #325981;
+  --color-card-background: white;
+  --color-border-light: #ccc;
+  --color-result-background: #e9ecef;
+  --color-highlight: #28a745;
+  --color-temp-bg: #cfebf2;
+  --cor-fundo-dia1: #cce5ff;
+  --cor-fundo-dia2: #99ccff;
+  --cor-texto-dia: #1a1a1a;
+  --cor-texto-noite: #f8f9fa;
+  /* Fundo claro para destaque da temperatura */
 }
 
 body {
-    background-image: linear-gradient(to right bottom, #0056b3, #507bc8, #82a1db, #b3c8ed, #e6f0ff);
-    color: var(--color-text);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 100vh;
-    margin: 0;
+  background-image: linear-gradient(to right bottom, #0056b3, #507bc8, #82a1db, #b3c8ed, #e6f0ff);
+  color: var(--color-text);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  margin: 0;
 }
 
+/* 🌞 Tema Dia */
+body.dia {
+  background: linear-gradient(to right bottom, var(--cor-fundo-dia1), var(--cor-fundo-dia2));
+  color: var(--cor-texto-dia);
+  transition: background 0.8s ease, color 0.8s ease;
+}
+
+/* 🌙 Tema Noite */
+body.noite {
+  background: linear-gradient(to right bottom, #001f3f, #1a3859, #2d5073, #44798f, #5b9ab3);
+  color: var(--cor-texto-noite);
+  transition: background 0.8s ease, color 0.8s ease;
+}
+
+
 .container {
-    background: var(--color-card-background);
-    padding: 30px;
-    border-radius: 10px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-    text-align: center;
-    max-width: 400px;
-    width: 90%;
+  background: var(--color-card-background);
+  padding: 30px;
+  border-radius: 10px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  text-align: center;
+  max-width: 400px;
+  width: 90%;
 }
 
 h1 {
-    color: var(--color-primary);
-    margin-bottom: 25px;
+  color: var(--color-primary);
+  margin-bottom: 25px;
 }
 
 /* Usamos o ID do Formulário em Português */
 #form-clima {
-    display: flex;
-    gap: 10px;
-    margin-bottom: 25px;
+  display: flex;
+  gap: 10px;
+  margin-bottom: 25px;
 }
 
 /* Usamos o ID do Input em Português */
 #input-cidade {
-    flex-grow: 1;
-    padding: 10px;
-    border: none;
-    border-radius: 6px;
-    background-color: var(--color-result-background);
-    font-size: 16px;
+  flex-grow: 1;
+  padding: 10px;
+  border: none;
+  border-radius: 6px;
+  background-color: var(--color-result-background);
+  font-size: 16px;
 }
 
 button {
-    background-color: var(--color-primary);
-    color: white;
-    border: none;
-    padding: 10px 15px;
-    border-radius: 5px;
-    cursor: pointer;
-    font-size: 16px;
-    transition: background-color 0.3s;
+  background-color: var(--color-primary);
+  color: white;
+  border: none;
+  padding: 10px 15px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 16px;
+  transition: background-color 0.3s;
 }
 
 button:hover {
-    background-color: var(--color-primary-dark);
+  background-color: var(--color-primary-dark);
 }
 
 /* Esconde elementos que não devem estar na tela */
 .escondido {
-    display: none;
+  display: none;
 }
 
 /* Estilo para a TEMPERATURA GRANDE com fundo de destaque */
 .temp-display {
-    padding: 20px 0;
-    margin-bottom: 20px;
-    background-color: var(--color-temp-bg); /* Fundo claro para destaque */
-    border-radius: 8px;
-    font-size: 5em; /* Grande e visível */
-    font-weight: bold;
-    color: var(--color-primary); /* Cor do texto destacada */
+  padding: 20px 0;
+  margin-bottom: 20px;
+  background-color: var(--color-temp-bg);
+  /* Fundo claro para destaque */
+  border-radius: 8px;
+  font-size: 5em;
+  /* Grande e visível */
+  font-weight: bold;
+  color: var(--color-primary);
+  /* Cor do texto destacada */
 }
 
 /* Estilo para o Nome da Cidade/País (Menor) */
 .city-name-display {
-    font-size: 1.4em;
-    font-weight: 500;
-    margin-bottom: 30px;
-    color: var(--color-text);
+  font-size: 1.4em;
+  font-weight: 700;
+  margin-bottom: 10px;
+  color: var(--color-text);
+}
+
+/* Descrição do Clima (abaixo da cidade) */
+.descricao-clima {
+  font-size: 1.1em;
+  font-weight: 400;
+  margin-bottom: 20px;
+  color: var(--cor-texto-principal);
+  line-height: 20px;
+
+}
+
+/* Data da Consulta (abaixo da descrição) */
+.data-hora-display {
+  font-size: 0.95em;
+  margin-bottom: 30px;
+  /* Mais espaço antes do botão */
+  color: var(--cor-texto-principal);
+  opacity: 0.6;
 }
 
 /* Estilo para o Botão de Voltar (Home) */
 .botao-voltar-home {
-    background: var(--color-primary);
-    border: none;
-    color: var(--color-primary);
-    font-size: 2em; /* Tamanho do ícone/emoji */
-    padding: 10px 15px;
-    border-radius: 6px; /* Formato circular */
-    transition: all 0.2s;
-    width: 60px; /* Garante que é um círculo */
-    height: 60px;
-    display: inline-flex;
-    justify-content: center;
-    align-items: center;
+  background: var(--color-primary);
+  border: none;
+  color: var(--color-primary);
+  font-size: 2em;
+  /* Tamanho do ícone/emoji */
+  padding: 10px 15px;
+  border-radius: 6px;
+  /* Formato circular */
+  transition: all 0.2s;
+  width: 60px;
+  /* Garante que é um círculo */
+  height: 60px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
 }
 
-.botao-voltar-home img{
+.botao-voltar-home img {
   filter: brightness(0) saturate(100%) invert(100%) sepia(5%) saturate(19%) hue-rotate(159deg) brightness(105%) contrast(107%);
 }
 
 .botao-voltar-home:hover {
-    background-color: var(--color-primary-dark);
-    color: white;
+  background-color: var(--color-primary-dark);
+  color: var(--color-card-background);
 }
+
+#erro-box {
+  background-color: var(--cor-cartao);
+  border: 1px solid var(--cor-destaque, #e74c3c);
+  color: var(--cor-texto, #fff);
+  padding: 12px 16px;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px var(--cor-sombra);
+  margin-top: 20px;
+  text-align: center;
+  font-size: 0.95rem;
+  font-weight: 500;
+  animation: aparecerErro 0.3s ease-in-out;
+  transition: all 0.3s ease;
+}
+
+/* Efeito suave de entrada */
+@keyframes aparecerErro {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+

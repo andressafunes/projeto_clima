@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
 
-     <!--Servidores de Fontes do Google -->
+    <!--Servidores de Fontes do Google -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
@@ -14,41 +15,36 @@
 
     <!--Meta Tags Essenciais -->
     <meta name="author" content="Andressa Funes">
-    <meta name="description"
-    content="Previsão do Tempo de acordo com a Cidade digitada.">
+    <meta name="description" content="Previsão do Tempo de acordo com a Cidade digitada.">
     <meta name="robots" content="index, follow">
 
     <title>Previsão do Tempo</title>
-    <link rel="stylesheet" href="./assest/css/style.css">
-</head>
-<body>
 
-    <div class="container" id="principal-container">
-        
-        <div id="tela-busca" class="tela">
+    <link rel="stylesheet" href="./assest/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/weather-icons/2.0.10/css/weather-icons.min.css">
+
+</head>
+
+<body class="dia">
+    <div class="container">
+
+        <div id="tela-busca">
             <h1>Previsão do Tempo</h1>
             <form id="form-clima">
-                <input 
-                    type="text" 
-                    id="input-cidade" 
-                    placeholder="Digite o nome da cidade" 
-                    required
-                >
+                <input type="text" id="input-cidade" placeholder="Digite o nome da cidade" required />
                 <button type="submit">Buscar</button>
             </form>
             <div id="mensagem-carregamento"></div>
         </div>
 
-        <div id="tela-resultado" class="tela escondido">
+        <div id="tela-resultado" class="escondido">
             <div id="dados-clima"></div>
-            
-            <button id="botao-voltar" class="botao-voltar-home">
-                <img src="./assest/img/Inicio.svg" alt="Home">
-            </button>
+            <button id="botao-voltar" class="escondido">Home</button>
         </div>
-        
+
     </div>
 
     <script src="./assest/js/api.js"></script>
 </body>
+
 </html>
