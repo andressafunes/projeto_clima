@@ -3,13 +3,13 @@ const GEOCODING_API_BASE_URL = 'https://geocoding-api.open-meteo.com/v1/search?n
 const WEATHER_API_BASE_URL = 'https://api.open-meteo.com/v1/forecast';
 
 // Seleção de elementos 
-const body = document.body;
-const telaBusca = document.getElementById('tela-busca');
-const telaResultado = document.getElementById('tela-resultado');
-const dadosClima = document.getElementById('dados-clima');
-const formClima = document.getElementById('form-clima');
-const inputCidade = document.getElementById('input-cidade');
-const botaoVoltar = document.getElementById('botao-voltar');
+const body = typeof document !== 'undefined' ? document.body : null;
+const telaBusca = typeof document !== 'undefined' ? document.getElementById('tela-busca') : null;
+const telaResultado = typeof document !== 'undefined' ? document.getElementById('tela-resultado') : null;
+const dadosClima = typeof document !== 'undefined' ? document.getElementById('dados-clima') : null;
+const formClima = typeof document !== 'undefined' ? document.getElementById('form-clima') : null;
+const inputCidade = typeof document !== 'undefined' ? document.getElementById('input-cidade') : null;
+const botaoVoltar = typeof document !== 'undefined' ? document.getElementById('botao-voltar') : null;
 
 // Mapeamento dos códigos WMO (Open-Meteo)
 const WMO_MAP = {
@@ -32,17 +32,15 @@ const WMO_MAP = {
 
 // --- Funções Utilitárias ---
 
-/** Formata data em português */
 function formatarDataCompleta(isoDateString) {
   const date = new Date(isoDateString);
   const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
   return date.toLocaleDateString('pt-BR', options);
 }
 
-/** Define tema dia/noite com base no horário local da cidade */
 function aplicarTema(isoDateString) {
+  if (!body) return; // evita erro nos testes
   const date = new Date(isoDateString);
-  // Ajusta para o horário local
   const localDate = new Date(date.getTime() + date.getTimezoneOffset() * 60000 * -1);
   const hour = localDate.getHours();
 
@@ -58,21 +56,20 @@ function aplicarTema(isoDateString) {
 // --- Funções de Interface ---
 
 function mostrarTelaBusca() {
+  if (!telaBusca || !telaResultado || !inputCidade) return;
   telaBusca.classList.remove('escondido');
   telaResultado.classList.add('escondido');
   inputCidade.value = '';
 
-  // Remove caixa de erro, se existir
   const erroBox = document.getElementById('erro-box');
   if (erroBox) erroBox.remove();
 }
 
-/** Exibe mensagem de erro na interface (sem alert) */
 function exibirErro(mensagem) {
+  if (!telaBusca || !telaResultado) return;
   telaBusca.classList.remove('escondido');
   telaResultado.classList.add('escondido');
 
-  // Remove erro antigo
   const erroExistente = document.getElementById('erro-box');
   if (erroExistente) erroExistente.remove();
 
@@ -88,15 +85,15 @@ function exibirErro(mensagem) {
   telaBusca.appendChild(erroBox);
 }
 
-/** Exibe os dados climáticos na tela */
 function exibirClima(nomeCidade, nomePais, data) {
+  if (!dadosClima || !telaBusca || !telaResultado) return;
+
   const temperature = Math.round(data.current_weather.temperature);
   const weatherCode = data.current_weather.weathercode;
   const time = data.current_weather.time;
-
   const climaInfo = WMO_MAP[weatherCode] || { desc: "Indisponível", icon: "wi-na" };
-  aplicarTema(time);
 
+  aplicarTema(time);
   const dataCompletaFormatada = formatarDataCompleta(time);
 
   dadosClima.innerHTML = `
@@ -110,14 +107,13 @@ function exibirClima(nomeCidade, nomePais, data) {
 
   telaBusca.classList.add('escondido');
   telaResultado.classList.remove('escondido');
-  botaoVoltar.classList.remove('escondido');
+  if (botaoVoltar) botaoVoltar.classList.remove('escondido');
 }
 
-// --- Função Principal de Busca ---
+// --- Função Principal ---
 
 async function buscarDadosClima(cityName) {
   try {
-    // 1. Busca as coordenadas
     const geoResponse = await fetch(`${GEOCODING_API_BASE_URL}${cityName}`);
     if (!geoResponse.ok) throw new Error("Falha ao buscar dados de geolocalização.");
 
@@ -129,7 +125,6 @@ async function buscarDadosClima(cityName) {
 
     const { latitude, longitude, name, country } = geoData.results[0];
 
-    // 2. Busca o clima atual
     const weatherUrl = `${WEATHER_API_BASE_URL}?latitude=${latitude}&longitude=${longitude}&current_weather=true&temperature_unit=celsius&weathercode=true`;
     const weatherResponse = await fetch(weatherUrl);
     if (!weatherResponse.ok) throw new Error("Erro ao consultar a previsão do tempo.");
@@ -140,23 +135,26 @@ async function buscarDadosClima(cityName) {
       return;
     }
 
-    // 3. Exibe resultado
     exibirClima(name, country, weatherData);
-
   } catch (error) {
     console.error("Erro:", error);
     exibirErro("Falha de conexão ou erro inesperado. Tente novamente.");
   }
 }
 
-// --- Eventos ---
-formClima.addEventListener('submit', (event) => {
-  event.preventDefault();
-  const cityName = inputCidade.value.trim();
-  if (cityName) buscarDadosClima(cityName);
-});
+// --- Eventos (somente no navegador) ---
+if (typeof document !== 'undefined' && formClima && botaoVoltar) {
+  formClima.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const cityName = inputCidade.value.trim();
+    if (cityName) buscarDadosClima(cityName);
+  });
 
-botaoVoltar.addEventListener('click', mostrarTelaBusca);
+  botaoVoltar.addEventListener('click', mostrarTelaBusca);
+  mostrarTelaBusca();
+}
 
-// Inicializa
-mostrarTelaBusca();
+// --- Exportação para testes ---
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { buscarDadosClima, exibirErro, exibirClima };
+}
