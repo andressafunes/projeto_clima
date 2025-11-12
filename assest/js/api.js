@@ -1,3 +1,10 @@
+/**
+ * @file api.js
+ * @description Fornece funções para buscar e exibir dados meteorológicos usando a API Open-Meteo.
+ * Inclui manipulação de interface, tratamento de erros e aplicação de temas dinâmicos.
+ * @version 1.0.0
+ */
+
 // URLs base das APIs da Open-Meteo
 const GEOCODING_API_BASE_URL = 'https://geocoding-api.open-meteo.com/v1/search?name=';
 const WEATHER_API_BASE_URL = 'https://api.open-meteo.com/v1/forecast';
@@ -32,12 +39,27 @@ const WMO_MAP = {
 
 // --- Funções Utilitárias ---
 
+/**
+ * Formata uma data ISO para o formato completo em português do Brasil.
+ * @param {string} isoDateString - Data em formato ISO (ex: "2025-11-12T15:00:00Z").
+ * @returns {string} Data formatada no estilo "quarta-feira, 12 de novembro de 2025".
+ * @example
+ * const data = formatarDataCompleta("2025-11-12T15:00:00Z");
+ * console.log(data); // "quarta-feira, 12 de novembro de 2025"
+ */
 function formatarDataCompleta(isoDateString) {
   const date = new Date(isoDateString);
   const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
   return date.toLocaleDateString('pt-BR', options);
 }
 
+/**
+ * Aplica o tema da página (dia/noite) com base na hora local obtida da data informada.
+ * @param {string} isoDateString - Data/hora ISO usada para determinar o tema.
+ * @throws {Error} Caso o elemento `body` não esteja disponível (em ambiente sem DOM).
+ * @example
+ * aplicarTema("2025-11-12T22:00:00Z"); // Aplica o tema noturno
+ */
 function aplicarTema(isoDateString) {
   if (!body) return; // evita erro nos testes
   const date = new Date(isoDateString);
@@ -55,6 +77,12 @@ function aplicarTema(isoDateString) {
 
 // --- Funções de Interface ---
 
+/**
+ * Exibe a tela de busca e limpa campos e mensagens de erro.
+ * @returns {void}
+ * @example
+ * mostrarTelaBusca(); // Mostra a tela inicial de busca
+ */
 function mostrarTelaBusca() {
   if (!telaBusca || !telaResultado || !inputCidade) return;
   telaBusca.classList.remove('escondido');
@@ -65,6 +93,13 @@ function mostrarTelaBusca() {
   if (erroBox) erroBox.remove();
 }
 
+/**
+ * Exibe uma mensagem de erro personalizada na tela de busca.
+ * @param {string} mensagem - Texto do erro a ser exibido.
+ * @returns {void}
+ * @example
+ * exibirErro("Cidade não encontrada."); 
+ */
 function exibirErro(mensagem) {
   if (!telaBusca || !telaResultado) return;
   telaBusca.classList.remove('escondido');
@@ -85,6 +120,16 @@ function exibirErro(mensagem) {
   telaBusca.appendChild(erroBox);
 }
 
+/**
+ * Exibe as informações climáticas na tela de resultado.
+ * @param {string} nomeCidade - Nome da cidade consultada.
+ * @param {string} nomePais - Nome do país correspondente.
+ * @param {Object} data - Objeto retornado pela API com dados meteorológicos.
+ * @param {Object} data.current_weather - Dados atuais de temperatura, código de clima e hora.
+ * @returns {void}
+ * @example
+ * exibirClima("São Paulo", "Brasil", { current_weather: { temperature: 25, weathercode: 2, time: "2025-11-12T12:00:00Z" } });
+ */
 function exibirClima(nomeCidade, nomePais, data) {
   if (!dadosClima || !telaBusca || !telaResultado) return;
 
@@ -112,6 +157,15 @@ function exibirClima(nomeCidade, nomePais, data) {
 
 // --- Função Principal ---
 
+/**
+ * Busca os dados de clima de uma cidade e exibe os resultados.
+ * @async
+ * @param {string} cityName - Nome da cidade a ser consultada.
+ * @returns {Promise<void>} Uma Promise resolvida após a exibição dos dados ou erro.
+ * @throws {Error} Quando ocorre falha de rede ou resposta inválida da API.
+ * @example
+ * await buscarDadosClima("Rio de Janeiro");
+ */
 async function buscarDadosClima(cityName) {
   try {
     const geoResponse = await fetch(`${GEOCODING_API_BASE_URL}${cityName}`);
