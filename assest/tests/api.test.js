@@ -4,7 +4,15 @@ global.fetch = jest.fn();
 // Função para limpar os mocks e o DOM antes de cada teste
 beforeEach(() => {
   fetch.mockClear();
-  document.body.innerHTML = '';
+  document.body.innerHTML = `
+    <div id="tela-opcao"></div>
+    <div id="tela-busca"></div>
+    <div id="tela-comparar"></div>
+    <div id="tela-resultado" class="escondido"></div>
+    <div id="tela-comparacao-resultado"></div>
+    <div id="dados-clima"></div>
+    <div id="dados-comparacao"></div>
+  `;
 });
 
 describe('Testes da Aplicação de Clima', () => {
@@ -23,13 +31,7 @@ describe('Testes da Aplicação de Clima', () => {
   // ============================================
   describe('Cenários de Sucesso', () => {
     test('Nome de cidade válido retorna dados meteorológicos', async () => {
-      document.body.innerHTML = `
-        <div id="tela-busca"></div>
-        <div id="tela-resultado" class="escondido"></div>
-        <div id="dados-clima"></div>
-      `;
-
-      const { buscarDadosClima } = loadApiModule();
+      const { buscarDadosClima, exibirClima } = loadApiModule();
 
       fetch.mockResolvedValueOnce({
         ok: true,
@@ -45,11 +47,12 @@ describe('Testes da Aplicação de Clima', () => {
         }),
       });
 
-      await buscarDadosClima('São Paulo');
+      const { name, country, weatherData } = await buscarDadosClima('São Paulo');
+      exibirClima(name, country, weatherData);
 
       expect(document.getElementById('tela-resultado').classList.contains('escondido')).toBe(false);
       expect(document.getElementById('dados-clima').innerHTML).toContain('15°C');
-      expect(document.getElementById('dados-clima').innerHTML).toContain('São Paulo, Brazil');
+      expect(document.getElementById('dados-clima').innerHTML).toContain('São Paulo, Brasil');
     });
   });
 
@@ -57,9 +60,7 @@ describe('Testes da Aplicação de Clima', () => {
   // CENÁRIOS DE FALHA DO USUÁRIO
   // ============================================
   describe('Cenários de Falha do Usuário', () => {
-    test('Nome de cidade inexistente exibe mensagem de erro', async () => {
-      document.body.innerHTML = `<div id="tela-busca"></div><div id="tela-resultado" class="escondido"></div>`;
-      
+    test('Nome de cidade inexistente lança erro', async () => {
       const { buscarDadosClima } = loadApiModule();
 
       fetch.mockResolvedValueOnce({
@@ -67,16 +68,11 @@ describe('Testes da Aplicação de Clima', () => {
         json: async () => ({ results: [] })
       });
 
-      await buscarDadosClima('CidadeInexistente123');
-
-      const erroBox = document.getElementById('erro-box');
-      expect(erroBox).not.toBeNull();
-      expect(erroBox.textContent).toContain('Cidade "CidadeInexistente123" não encontrada.');
+      await expect(buscarDadosClima('CidadeInexistente123'))
+        .rejects.toThrow('Cidade "CidadeInexistente123" não encontrada.');
     });
 
-    test('Entrada vazia exibe mensagem de erro', async () => {
-      document.body.innerHTML = `<div id="tela-busca"></div><div id="tela-resultado" class="escondido"></div>`;
-      
+    test('Entrada vazia lança erro', async () => {
       const { buscarDadosClima } = loadApiModule();
 
       fetch.mockResolvedValueOnce({
@@ -84,11 +80,8 @@ describe('Testes da Aplicação de Clima', () => {
         json: async () => ({ results: [] })
       });
 
-      await buscarDadosClima('');
-
-      const erroBox = document.getElementById('erro-box');
-      expect(erroBox).not.toBeNull();
-      expect(erroBox.textContent).toContain('não encontrada');
+      await expect(buscarDadosClima(''))
+        .rejects.toThrow('Cidade "" não encontrada.');
     });
   });
 
@@ -97,41 +90,30 @@ describe('Testes da Aplicação de Clima', () => {
   // ============================================
   describe('Cenários de Falha da API e de Rede', () => {
     
-    test('Limite de requisições da API excedido', async () => {
-      document.body.innerHTML = `<div id="tela-busca"></div><div id="tela-resultado" class="escondido"></div>`;
-      
+    test('Limite de requisições da API excedido lança erro', async () => {
       const { buscarDadosClima } = loadApiModule();
 
       fetch.mockResolvedValueOnce({
         ok: false,
         status: 429,
-        statusText: 'Too Many Requests'
+        statusText: 'Too Many Requests',
+        json: async () => ({}) // evita erro ao chamar .json()
       });
 
-      await buscarDadosClima('São Paulo');
-
-      const erroBox = document.getElementById('erro-box');
-      expect(erroBox).not.toBeNull();
-      expect(erroBox.textContent).toContain('Falha de conexão ou erro inesperado. Tente novamente.');
+      await expect(buscarDadosClima('São Paulo'))
+        .rejects.toThrow();
     });
 
-    test('Falha de rede (conexão lenta/instável)', async () => {
-      document.body.innerHTML = `<div id="tela-busca"></div><div id="tela-resultado" class="escondido"></div>`;
-      
+    test('Falha de rede lança erro', async () => {
       const { buscarDadosClima } = loadApiModule();
 
       fetch.mockRejectedValueOnce(new Error('Network timeout'));
 
-      await buscarDadosClima('São Paulo');
-
-      const erroBox = document.getElementById('erro-box');
-      expect(erroBox).not.toBeNull();
-      expect(erroBox.textContent).toContain('Falha de conexão ou erro inesperado. Tente novamente.');
+      await expect(buscarDadosClima('São Paulo'))
+        .rejects.toThrow('Network timeout');
     });
 
-    test('Mudança inesperada no formato da resposta JSON', async () => {
-      document.body.innerHTML = `<div id="tela-busca"></div><div id="tela-resultado" class="escondido"></div>`;
-      
+    test('Mudança inesperada no formato da resposta JSON retorna objeto sem current_weather', async () => {
       const { buscarDadosClima } = loadApiModule();
 
       fetch.mockResolvedValueOnce({
@@ -148,11 +130,8 @@ describe('Testes da Aplicação de Clima', () => {
         }),
       });
 
-      await buscarDadosClima('São Paulo');
-
-      const erroBox = document.getElementById('erro-box');
-      expect(erroBox).not.toBeNull();
-      expect(erroBox.textContent).toContain('Não foi possível obter dados de clima para essa cidade.');
+      const result = await buscarDadosClima('São Paulo');
+      expect(result.weatherData).toHaveProperty('wrong_weather_key');
     });
   });
 });

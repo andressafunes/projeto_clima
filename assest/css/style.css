@@ -1,201 +1,398 @@
-/*Reset das configurações do Navegador*/
-* {
+/* ===========================
+   style.css — Refatorado
+   Compatível com Weather Icons
+   Mantém classes originais; usa modificadores
+   =========================== */
+
+/* ---------- RESET & FONTES ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
   margin: 0;
   padding: 0;
-  box-sizing: border-box;
-  text-decoration: none;
-  outline: none;
+}
+
+html, body {
+  height: 100%;
   font-family: 'Poppins', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color: inherit;
 }
 
-:root {
-  /* Variáveis de Cores */
-  --color-primary: #007bff;
-  --color-primary-dark: #0056b3;
-  --color-background: #f4f4f9;
-  --color-text: #325981;
-  --color-card-background: white;
-  --color-border-light: #ccc;
-  --color-result-background: #e9ecef;
-  --color-highlight: #28a745;
-  --color-temp-bg: #cfebf2;
-  --cor-fundo-dia1: #cce5ff;
-  --cor-fundo-dia2: #99ccff;
-  --cor-texto-dia: #1a1a1a;
-  --cor-texto-noite: #f8f9fa;
-  /* Fundo claro para destaque da temperatura */
+a { text-decoration: none; color: inherit; }
+button { font-family: inherit; }
+
+/* ---------- VARIÁVEIS PADRÃO (THEME) ---------- */
+:root{
+  /* Paleta neutra */
+  --bg-primary: #cce5ff;          /* fundo-dia leve */
+  --bg-secondary: #99ccff;        /* fundo-dia secundário */
+  --bg-card: #ffffff;             /* cartão dia */
+  --text-primary: #172554;        /* texto escuro */
+  --text-secondary: #555555;
+  --accent: #1976ff;              /* cor principal */
+  --accent-dark: #0056b3;
+  --border-light: #e2e8f0;
+  --shadow: 0 8px 20px rgba(0,0,0,0.08);
+
+  /* Erro / Aviso */
+  --err-bg: #f8d7da;
+  --err-text: #721c24;
+
+  /* Layout */
+  --container-max-width: 800px;
+  --gap: 12px;
 }
 
+/* Tema Noite (override das variáveis relevantes) */
+body.noite {
+  --bg-primary: #15202b;          /* fundo noite */
+  --bg-secondary: #22313a;
+  --bg-card: #7ea1c4;
+  --text-primary: #f4f6fb;
+  --text-secondary: #121314;
+  --accent: #83b7ff;
+  --accent-dark: #4f6f94;
+  --shadow: 0 6px 18px rgba(0,0,0,0.35);
+}
+
+
+/* ---------- LAYOUT BASE (CENTRALIZA) ---------- */
 body {
-  background-image: linear-gradient(to right bottom, #0056b3, #507bc8, #82a1db, #b3c8ed, #e6f0ff);
-  color: var(--color-text);
+  min-height: 100vh;
   display: flex;
   justify-content: center;
+  align-items: flex-start;
+  padding: 40px 16px;
+  background: linear-gradient(180deg, var(--bg-primary), var(--bg-secondary));
+  color: var(--text-secondary);
+}
+
+/* Container central */
+main.container {
+  width: 100%;
+  max-width: var(--container-max-width);
+  padding: 20px 28px;
+  text-align: center;
+}
+
+/* ---------- CARTÕES / TILES ---------- */
+.card {
+  background: var(--bg-card);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  padding: 26px;
+  width: 100%;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+
+.card:focus-within,
+.card:hover { transform: translateY(-4px); }
+
+/* escondido */
+.escondido { display: none !important; }
+
+/* Tipografia */
+h1, h2 {
+  color: var(--text-primary);
+  font-weight: 800;
+  margin-bottom: 12px;
+  line-height: 1.05;
+}
+
+p {
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+  font-size: 1rem;
+}
+
+/* ---------- BOTÕES / INPUTS ---------- */
+.btn-padrao,
+.btn-voltar {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 18px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background .18s ease, transform .12s ease;
+}
+
+.btn-voltar img {
+  width: 24px;     
+  height: auto;
+  display: block;  
+  margin: 0 auto;  
+  filter: invert(100%) sepia(0%) saturate(0%) hue-rotate(0deg);
+}
+
+.btn-padrao:hover,
+.btn-voltar:hover { background: var(--accent-dark); transform: translateY(-2px); }
+
+.input-padrao,
+#input-cidade,
+#input-cidade1,
+#input-cidade2 {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-light);
+  margin: 8px 0;
+  font-size: 1rem;
+  background: transparent;
+  color: var(--text-primary);
+}
+
+/* Form centralizado (simples) */
+form { text-align: center; }
+
+/* ---------- DADOS INDIVIDUAIS (#dados-clima) ---------- */
+#dados-clima {
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  min-height: 100vh;
+  justify-content: center;
+  gap: 20px;
+  padding: 40px 20px;
+  text-align: center;
+}
+
+/* Temp display: BASE (manter nome original)
+   Use modificadores para variações (lg / mini) */
+.temp-display {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  color: var(--accent);
+  background: rgba(25,118,255,0.06); /* leve fallback */
+  padding: 8px 12px;
+  font-weight: 700;
+}
+
+/* grande — resultado individual (adicione esta classe no HTML quando for o grande) */
+.temp-display--lg {
+  font-size: 4.2rem;
+  font-weight: 900;
+  padding: 24px 36px;
+  border-radius: 16px;
+  background: rgba(25,118,255,0.12);
+  color: var(--accent);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center; /* Sombra leve */
+  transition: transform 0.2s ease;
+}
+
+.temp-display--lg:hover {
+  transform: scale(1.05);     /* Efeito sutil ao passar o mouse */
+}
+
+/* mini — comparação (use junto com .temp-display) */
+.temp-display--mini {
+  font-size: 1.1rem;
+  padding: 6px 10px;
+  width: 52px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(25,118,255,0.12);
+  color: var(--accent);
+  border-radius: 8px;
+}
+
+.temp-display--lg p{
+  font-size: 4.2rem;
+  font-weight: 900;
   margin: 0;
 }
 
-/* 🌞 Tema Dia */
-body.dia {
-  background: linear-gradient(to right bottom, var(--cor-fundo-dia1), var(--cor-fundo-dia2));
-  color: var(--cor-texto-dia);
-  transition: background 0.8s ease, color 0.8s ease;
-}
-
-/* 🌙 Tema Noite */
-body.noite {
-  background: linear-gradient(to right bottom, #001f3f, #1a3859, #2d5073, #44798f, #5b9ab3);
-  color: var(--cor-texto-noite);
-  transition: background 0.8s ease, color 0.8s ease;
-}
-
-
-.container {
-  background: var(--color-card-background);
-  padding: 30px;
-  border-radius: 10px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-  text-align: center;
-  max-width: 400px;
-  width: 90%;
-}
-
-h1 {
-  color: var(--color-primary);
-  margin-bottom: 25px;
-}
-
-/* Usamos o ID do Formulário em Português */
-#form-clima {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 25px;
-}
-
-/* Usamos o ID do Input em Português */
-#input-cidade {
-  flex-grow: 1;
-  padding: 10px;
-  border: none;
-  border-radius: 6px;
-  background-color: var(--color-result-background);
-  font-size: 16px;
-}
-
-button {
-  background-color: var(--color-primary);
-  color: white;
-  border: none;
-  padding: 10px 15px;
-  border-radius: 5px;
-  cursor: pointer;
-  font-size: 16px;
-  transition: background-color 0.3s;
-}
-
-button:hover {
-  background-color: var(--color-primary-dark);
-}
-
-/* Esconde elementos que não devem estar na tela */
-.escondido {
-  display: none;
-}
-
-/* Estilo para a TEMPERATURA GRANDE com fundo de destaque */
-.temp-display {
-  padding: 20px 0;
-  margin-bottom: 20px;
-  background-color: var(--color-temp-bg);
-  /* Fundo claro para destaque */
-  border-radius: 8px;
-  font-size: 5em;
-  /* Grande e visível */
-  font-weight: bold;
-  color: var(--color-primary);
-  /* Cor do texto destacada */
-}
-
-/* Estilo para o Nome da Cidade/País (Menor) */
-.city-name-display {
-  font-size: 1.4em;
+/* cidade, data, ícone */
+.city-name-display p{
+  display: grid;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 1.6rem;
   font-weight: 700;
-  margin-bottom: 10px;
-  color: var(--color-text);
+  color: var(--text-primary);
 }
 
-/* Descrição do Clima (abaixo da cidade) */
-.descricao-clima {
-  font-size: 1.1em;
-  font-weight: 400;
-  margin-bottom: 20px;
-  color: var(--cor-texto-principal);
-  line-height: 20px;
-
+.city-name-display .pais {
+  font-size: 1rem;
+  color: var(--text-secondary);
+  opacity: 0.85;
 }
 
-/* Data da Consulta (abaixo da descrição) */
+/* Descrição do clima */
+.clima-info {
+  font-size: 2rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
 .data-hora-display {
-  font-size: 0.95em;
-  margin-bottom: 30px;
-  /* Mais espaço antes do botão */
-  color: var(--cor-texto-principal);
-  opacity: 0.6;
+  font-size: 1rem;
+  color: var(--text-secondary);
+  margin-top: 5%;
 }
 
-/* Estilo para o Botão de Voltar (Home) */
-.botao-voltar-home {
-  background: var(--color-primary);
-  border: none;
-  color: var(--color-primary);
-  font-size: 2em;
-  /* Tamanho do ícone/emoji */
-  padding: 10px 15px;
-  border-radius: 6px;
-  /* Formato circular */
-  transition: all 0.2s;
-  width: 60px;
-  /* Garante que é um círculo */
-  height: 60px;
-  display: inline-flex;
+/* Weather Icons (compatibilidade) */
+/* .wi é adicionada pelo Weather Icons — aqui definimos tamanhos utilitários */
+.wi { display: inline-block; vertical-align: middle; }
+.wi--xl { font-size: 4.2rem; margin-right: 8px; color: var(--accent); }
+.wi--lg { font-size: 2.2rem; color: var(--accent); }
+.wi--sm { font-size: 1.1rem; color: var(--accent); }
+
+/* ---------- COMPARAÇÃO (GRID REAL) ---------- */
+.tela-comparacao-resultado {   
+  width: 100%; 
+}
+
+/* Header da tabela (injetado por JS) */
+.tabela-header {
+  display: grid;
+  grid-template-columns: minmax(160px, 2fr) repeat(4, minmax(80px, 1fr));
+  gap: var(--gap);
+  align-items: center;
+  padding: 10px 12px;
+  font-weight: 700;
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-light);
+  font-size: 0.9rem;
+  background: linear-gradient(90deg, #1976ff, #172554);
+  color: #ffffff;
+  border-bottom: none; /* opcional */
+  border-radius: 10px 10px 0 0;
+}
+
+/* Linha de comparação — cada .comparacao-card funciona como uma row do grid */
+.comparacao-card {
+  display: grid;
+  grid-template-columns: minmax(160px, 2fr) repeat(4, minmax(80px, 1fr));
+  gap: var(--gap);
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.02));
+  box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+  height: auto;            /* deixa o card crescer */
+  min-height: 60px;        /* garante tamanho mínimo */
+  overflow: hidden;        /* impede vazamentos */
+  word-break: break-word;  /* quebra textos grandes */
+  margin: 14px auto;  
+}
+
+/* Cada célula pode ter conteúdo alinhado à esquerda/centro/direita,
+   mas por padrão ficamos centrados verticalmente */
+.comparacao-card > * { 
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Cidade (primeira célula) alinhada à esquerda */
+.comparacao-card > :first-child { justify-content: flex-start; padding-left: 6px; }
+
+/* Ajustes visuais das células específicas */
+.comparacao-card .city-name-display {
+  font-size: 0.98rem;
+  color: var(--text-primary);
+  min-width: 140px;
+}
+
+/* clima-texto agora exibe ícone + descrição lado a lado */
+.clima-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  white-space: normal;
+}
+
+/* umidade e vento: centralizados */
+.umidade-valor,
+.vento-valor {
+  font-weight: 600;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+}
+
+/* header / linha com mesma altura */
+.tabela-header,
+.comparacao-card { 
+  width: 100%; 
+}
+
+.city-name-display {
+  display: flex;
+  flex-direction: column;
+  align-items:flex-start;
+  line-height: 1;
+  white-space: normal;
+}
+
+.city-name-display .cidade {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.city-name-display .pais {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  opacity: 0.85;
+}
+
+/* 3 — Clima com ícone em cima e descrição embaixo */
+.clima-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  white-space: normal;
+}
+
+#botao-comparar {
+  margin-bottom: 18px; /* distancia o botão do Voltar */
+}
+
+#btn-voltar-comparar {
+  margin-top: 8px; /* opcional */
+}
+
+.temperatura-valor {
+  display: flex;
   justify-content: center;
   align-items: center;
 }
 
-.botao-voltar-home img {
-  filter: brightness(0) saturate(100%) invert(100%) sepia(5%) saturate(19%) hue-rotate(159deg) brightness(105%) contrast(107%);
-}
-
-.botao-voltar-home:hover {
-  background-color: var(--color-primary-dark);
-  color: var(--color-card-background);
-}
-
-#erro-box {
-  background-color: var(--cor-cartao);
-  border: 1px solid var(--cor-destaque, #e74c3c);
-  color: var(--cor-texto, #fff);
-  padding: 12px 16px;
-  border-radius: 12px;
-  box-shadow: 0 4px 10px var(--cor-sombra);
-  margin-top: 20px;
+.temp-display--mini p {
+  margin: 0;
+  width: 100%;
   text-align: center;
-  font-size: 0.95rem;
-  font-weight: 500;
-  animation: aparecerErro 0.3s ease-in-out;
-  transition: all 0.3s ease;
 }
 
-/* Efeito suave de entrada */
-@keyframes aparecerErro {
-  from {
-    opacity: 0;
-    transform: translateY(-5px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
 
+/* ---------- MENSAGENS / ERROS ---------- */
+#mensagem-carregamento { color: var(--text-secondary); margin-top: 10px; font-style: italic; }
+.erro-box {
+  background: var(--err-bg);
+  color: var(--err-text);
+  padding: 10px;
+  border-radius: 8px;
+  margin-top: 12px;
+  font-weight: 600;
+}
