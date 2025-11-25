@@ -63,12 +63,15 @@ body.noite {
 body {
   min-height: 100vh;
   display: flex;
-  justify-content: center;
-  align-items: flex-start;
+  flex-direction: column;      /* 👉 empilha tudo (card em cima, aviso embaixo) */
+  justify-content: flex-start;
+  align-items: center;         /* 👉 centraliza horizontalmente */
+  gap: 30px;                   /* 👉 espaço entre card e avisos */
   padding: 40px 16px;
   background: linear-gradient(180deg, var(--bg-primary), var(--bg-secondary));
   color: var(--text-secondary);
 }
+
 
 /* Container central */
 main.container {
@@ -76,6 +79,7 @@ main.container {
   max-width: var(--container-max-width);
   padding: 20px 28px;
   text-align: center;
+
 }
 
 /* ---------- CARTÕES / TILES ---------- */
@@ -395,4 +399,36 @@ form { text-align: center; }
   border-radius: 8px;
   margin-top: 12px;
   font-weight: 600;
+}
+
+/* 🔹 Rodapé com avisos legais */
+.avisos-legais {
+  text-align: center;
+  font-size: 0.9rem;
+  color: #4a4a4a;
+  margin-top: 20px;
+  padding-bottom: 20px;
+  line-height: 1.4;
+}
+
+.avisos-legais p {
+  margin: 6px 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+}
+
+.avisos-legais .icone {
+  font-size: 1.2rem;
+}
+
+.avisos-legais a {
+  color: #1e88e5; /* azul sky bonito */
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.avisos-legais a:hover {
+  text-decoration: underline;
 }

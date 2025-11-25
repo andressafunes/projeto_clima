@@ -20,8 +20,7 @@
   <title>Previsão do Tempo</title>
 
   <link rel="stylesheet" href="./assest/css/style.css">
-  <link rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/weather-icons/2.0.10/css/weather-icons.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/weather-icons/2.0.10/css/weather-icons.min.css">
 </head>
 
 <body class="dia">
@@ -44,14 +43,13 @@
       <h2>Previsão do Tempo</h2>
 
       <form id="form-clima" class="form-padrao">
-        <input type="text" id="input-cidade" 
-               placeholder="Digite o nome da cidade" required />
+        <input type="text" id="input-cidade" placeholder="Digite o nome da cidade" required />
         <button type="submit" class="btn-padrao">Buscar</button>
       </form>
 
       <div id="mensagem-carregamento"></div>
 
-      <button id="btn-voltar-busca" class="btn-voltar"><img src="./assest/img/Inicio.svg" alt="Voltar"/></button>
+      <button id="btn-voltar-busca" class="btn-voltar"><img src="./assest/img/Inicio.svg" alt="Voltar" /></button>
     </div>
 
     <!-- 🔹 Tela de resultado individual -->
@@ -59,7 +57,7 @@
       <!-- O JS vai preencher aqui o cartão -->
       <div id="dados-clima" class="resultado-card"></div>
 
-      <button id="btn-voltar-resultado" class="btn-voltar"><img src="./assest/img/Inicio.svg" alt="Voltar"/></button>
+      <button id="btn-voltar-resultado" class="btn-voltar"><img src="./assest/img/Inicio.svg" alt="Voltar" /></button>
     </div>
 
     <!-- 🔹 Tela de comparação -->
@@ -67,16 +65,14 @@
       <h2>Comparar Clima entre Duas Cidades</h2>
 
       <form id="form-comparar" class="form-padrao">
-        <input type="text" id="input-cidade1" class="input-padrao"
-               placeholder="Digite a primeira cidade" required>
+        <input type="text" id="input-cidade1" class="input-padrao" placeholder="Digite a primeira cidade" required>
 
-        <input type="text" id="input-cidade2" class="input-padrao"
-               placeholder="Digite a segunda cidade" required>
+        <input type="text" id="input-cidade2" class="input-padrao" placeholder="Digite a segunda cidade" required>
 
         <button type="submit" class="btn-padrao">Comparar Climas</button>
       </form>
 
-      <button id="btn-voltar-comparar" class="btn-voltar"><img src="./assest/img/Inicio.svg" alt="Voltar"/></button>
+      <button id="btn-voltar-comparar" class="btn-voltar"><img src="./assest/img/Inicio.svg" alt="Voltar" /></button>
     </div>
 
     <!-- 🔹 Tela de resultado da comparação -->
@@ -85,12 +81,33 @@
       <!-- Cabeçalho + linhas do grid serão criados pelo JS -->
       <div id="dados-comparacao" class="comparacao-grid"></div>
 
-      <button id="btn-voltar-comparacao-resultado" class="btn-voltar"><img src="./assest/img/Inicio.svg " alt="Voltar"/></button>
+      <button id="btn-voltar-comparacao-resultado" class="btn-voltar"><img src="./assest/img/Inicio.svg "
+          alt="Voltar" /></button>
     </div>
 
   </main>
 
   <script src="./assest/js/api.js"></script>
+
+  <footer class="avisos-legais">
+    <p>
+      <span class="icone">🔒</span>
+      Esta aplicação não coleta, armazena ou compartilha dados pessoais.
+      As buscas são processadas em tempo real e não são registradas.
+    </p>
+
+    <p>
+      <span class="icone">📊</span>
+      Dados meteorológicos fornecidos por
+      <a href="https://open-meteo.com/" target="_blank">Open-Meteo.com</a>
+      sob licença
+      <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC BY 4.0</a>.
+    </p>
+  </footer>
+
+
 </body>
+
+
 
 </html>
